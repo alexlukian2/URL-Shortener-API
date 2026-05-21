@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now())
+  links     Link[]
+}
+
+model Link {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  originalUrl String
+  slug        String      @unique
+  isOneTime   Boolean     @default(false)
+  expiresAt   DateTime?
+  isActive    Boolean     @default(true)
+  clicksCount Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  clicks      ClickLog[]
+
+  @@index([userId])
+  @@index([slug])
+}
+
+model ClickLog {
+  id        String   @id @default(uuid())
+  linkId    String
+  link      Link     @relation(fields: [linkId], references: [id])
+  ip        String?
+  country   String?
+  userAgent String?
+  referer   String?
+  createdAt DateTime @default(now())
+
+  @@index([linkId])
+}
