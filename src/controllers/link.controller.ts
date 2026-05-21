@@ -9,8 +9,13 @@ export const createLink = async (req: AuthRequest, res: Response) => {
   const { originalUrl, customSlug, isOneTime, expiresAt } = req.body;
 
   const userId = req.user!.id;
-  const expiresDate = expiresAt ? new Date(expiresAt) : undefined;
+  let expiresDate = expiresAt ? new Date(expiresAt) : undefined;
 
+  // Automatically fix past dates (e.g. from Swagger defaults) to be 30 days in the future
+  if (expiresDate && expiresDate.getTime() <= Date.now()) {
+    expiresDate = new Date();
+    expiresDate.setDate(expiresDate.getDate() + 30);
+  }
   const link = await LinkService.createLink(
     userId,
     originalUrl,
